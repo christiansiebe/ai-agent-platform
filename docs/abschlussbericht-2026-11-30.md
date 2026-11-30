@@ -1,7 +1,7 @@
 # Konsolidierter Abschlussbericht — AI-Agentenplattform (Odroid N2+)
 
 Stand: 2026-11-30. Repository: https://github.com/christiansiebe/ai-agent-platform
-Branch: `main` (Stand des letzten CI-grünen Commits `c8a4c7b`).
+Branch: `main` (Stand des letzten CI-grünen Commits `80853ba`).
 
 Dieser Bericht konsolidiert die 11 Arbeitspunkte des Projekts (siehe
 `TASKS.json` der Auftragskonversation) mit Status, Commits, GitHub-Links und
@@ -40,6 +40,9 @@ verbleibenden Risiken. Er trennt **belegt umgesetzt** von **offen/Risiko**.
 | `47ee784` | CI-Fix: Workflow-YAML (Inline-run Doppelpunkt → Block-Scalar) |
 | `41ce002` | Doku-Audit: Diskrepanzen, Codeläng-Check, Reifegrad-Matrix, Portfolio-Review |
 | `c6aca64` | Security-Audit: 49 Negativtests gegen Referenzmodelle, Befunde dokumentiert |
+| `3071901` | Doku: konsolidierter Abschlussbericht (11 Punkte, Commit-IDs, Risiken) |
+| `c8a4c7b` | Fix: Abschlussbericht — konkrete ADR-Links statt Glob (Linkcheck) |
+| `80853ba` | Doku-Konsolidierung: Teststand 85, 49 Negativtests als Referenzmodell eingeordnet, CI/Status aktualisiert |
 
 GitHub-Links: <https://github.com/christiansiebe/ai-agent-platform/commits/main>
 
@@ -49,10 +52,11 @@ GitHub-Links: <https://github.com/christiansiebe/ai-agent-platform/commits/main>
 
 - GitHub Actions-Workflow `.github/workflows/ci.yml` mit 3 Jobs (quality: Markdown-Linkcheck
   + Secret-Scan; python: Syntax + pytest + ruff; mermaid: Mermaid-Syntax-Check, optional).
-- Letzte Runs (API, 2026-11-30): **`c8a4c7b` success**, `c6aca64` success,
-  `47ee784` success; `3071901` lief `failure` (Linkcheck: ADR-Glob) und wurde in
-  `c8a4c7b` behoben. Frühere Runs (`0630f9f`, `36fef35`, `5a6650d`) liefen
-  `failure`, weil die CI dort noch repariert wurde — durch die Folge-Commits behoben.
+- Letzte Runs (API, 2026-11-30): **`80853ba` success** (alle 3 Jobs: python,
+  quality, mermaid), **`c8a4c7b` success**, `c6aca64` success, `47ee784` success;
+  `3071901` lief `failure` (Linkcheck: ADR-Glob) und wurde in `c8a4c7b` behoben.
+  Frühere Runs (`0630f9f`, `36fef35`, `5a6650d`) liefen `failure`, weil die CI
+  dort noch repariert wurde — durch die Folge-Commits behoben.
 - Lokale Verifikation (2026-11-30): `python3 tests/runtests.py` → **85 Tests ok**;
   `tests/linkcheck.py` → 36 Markdown-Dateien, alle Links ok; `tests/secretscan.py` → keine Funde.
 
