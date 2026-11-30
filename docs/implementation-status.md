@@ -41,10 +41,10 @@ Der Produktivcode lebt auf dem Referenzsystem; seine Existenz wird in
 | Koordinator-Vertrag (JSON, Filter, Cooldown) | 2 · Referenzmodell | `examples/koordinator_contract.py` → `tests/test_koordinator_contract.py` |
 | Dispatcher-State-Modell | 2 · Referenzmodell | `examples/dispatcher_state.py` → `tests/test_dispatcher_state.py` |
 | Ressourcen-Modell | 2 · Referenzmodell | `examples/resource_model.py` → `tests/test_resource_model.py` |
-| Security-Negativtest-Suite | je nach Stand | `tests/test_security_*.py` (Stand prüfen; siehe testing.md Punkt A) |
+| Security-Negativtest-Suite | 2 · Referenzmodell | 49 Fälle in `tests/test_security_*.py` gegen die `examples/`-Harnesses (Commit `c6aca64`); Produktiv-Angriffstest offen (siehe testing.md Punkt C) |
 | `net.port_open` im Broker | 5 · Experimentell | Dry-Run, deklariert; Roadmap: echte Implementierung oder Entfernen |
 | Externe Alarmierung der Watchdogs | 4 · Geplant | roadmap.md (kurzfristig) |
-| Umgehungs-/Härtungstests (Umgebung gesamt) | teils 4/5 | roadmap.md (mittelfristig) + Paket B |
+| Umgehungs-/Härtungstests (Umgebung gesamt) | teils 2/5 | Referenzmodell-Anteil erledigt (49 Negativtests); Angriffstest gegen produktive Komponenten offen (roadmap.md) |
 
 ## Regeln für diese Datei
 

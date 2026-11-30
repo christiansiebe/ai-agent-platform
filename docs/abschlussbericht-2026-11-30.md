@@ -1,7 +1,7 @@
 # Konsolidierter Abschlussbericht — AI-Agentenplattform (Odroid N2+)
 
 Stand: 2026-11-30. Repository: https://github.com/christiansiebe/ai-agent-platform
-Branch: `main` (Stand des letzten CI-grünen Commits `c6aca64`).
+Branch: `main` (Stand des letzten CI-grünen Commits `c8a4c7b`).
 
 Dieser Bericht konsolidiert die 11 Arbeitspunkte des Projekts (siehe
 `TASKS.json` der Auftragskonversation) mit Status, Commits, GitHub-Links und
@@ -49,11 +49,12 @@ GitHub-Links: <https://github.com/christiansiebe/ai-agent-platform/commits/main>
 
 - GitHub Actions-Workflow `.github/workflows/ci.yml` mit 3 Jobs (quality: Markdown-Linkcheck
   + Secret-Scan; python: Syntax + pytest + ruff; mermaid: Mermaid-Syntax-Check, optional).
-- Letzte Runs (API, 2026-11-30): **`c6aca64` success**, `47ee784` success.
-  Frühere Runs (`0630f9f`, `36fef35`, `5a6650d`) liefen `failure`, weil die CI dort
-  noch repariert wurde — durch die Folge-Commits behoben.
+- Letzte Runs (API, 2026-11-30): **`c8a4c7b` success**, `c6aca64` success,
+  `47ee784` success; `3071901` lief `failure` (Linkcheck: ADR-Glob) und wurde in
+  `c8a4c7b` behoben. Frühere Runs (`0630f9f`, `36fef35`, `5a6650d`) liefen
+  `failure`, weil die CI dort noch repariert wurde — durch die Folge-Commits behoben.
 - Lokale Verifikation (2026-11-30): `python3 tests/runtests.py` → **85 Tests ok**;
-  `tests/linkcheck.py` → 35 Markdown-Dateien, alle Links ok; `tests/secretscan.py` → keine Funde.
+  `tests/linkcheck.py` → 36 Markdown-Dateien, alle Links ok; `tests/secretscan.py` → keine Funde.
 
 ---
 
@@ -80,8 +81,10 @@ GitHub-Links: <https://github.com/christiansiebe/ai-agent-platform/commits/main>
    validieren.
 3. **Markdown-Lint ist warnend** (nicht blockierend). → Optional Härten.
 4. **Nutzerentscheidung ausstehend (Betrieb)** — unabhängig von diesem Repo: 12 offene
-   Approvals (produktive Änderungen) und 4 Kosten-Gate-gesperrte Aufgaben im
-   Koordinator-Backlog; diese betreffen das Referenzsystem, nicht dieses Repository.
+   Approvals (produktive Änderungen) im Koordinator-Backlog; diese betreffen das
+   Referenzsystem, nicht dieses Repository. **Kein Kosten-Gate mehr:** Die internen
+   Kostenblockaden (OH_COST_DAILY/MONTHLY_USD, cost_gate) wurden per Direktauftrag
+   am 2026-11-30 entfernt und sind Bestandteil der Betriebsdokumentation.
 5. **Betriebsrisiken (dokumentiert)**: agent-server-Laufzeitdienste unterliegen gelegentlichen
    API-Timeouts/Instabilität (belegt in Reports); RAM ist begrenzt (3,7 GB) — Details in
    docs/reliability.md und docs/resource-management.md.

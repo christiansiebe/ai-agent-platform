@@ -11,8 +11,8 @@ Systemzustände am Referenzsystem.
 |---|---|---|
 | Technische Glaubwürdigkeit | stark | Reale Systemzustände belegt (docs/evidence-index.md), keine erfundenen Claims; „belegt vs. beobachtet vs. offen“ durchgängig getrennt |
 | Architekturqualität | stark | Klare Trennung Koordination (Groq) ↔ Ausführung (Agent), Verifier/Broker getrennt; 7 Diagramme + ADR-0001..0007 |
-| Sicherheitskonzept | gut, mit Lücken | Verifier/Broker als echte Benutzer-/Prozessgrenzen; **offen:** Umgehungstests, Prompt-Injection-Nachweis, `net.port_open` dry-run (roadmap) |
-| Testbarkeit | gut | 36 Tests + dependency-freier Runner; CI grün; **zu stärken:** Security-Negativtests (Paket B) |
+| Sicherheitskonzept | gut, mit Lücken | Verifier/Broker als echte Benutzer-/Prozessgrenzen; 49 Negativtests gegen die Referenzmodelle belegen die Mechanismen; **offen:** Angriffstest gegen die produktiven Verifier-/Broker-Endpunkte, Prompt-Injection-Nachweis, `net.port_open` dry-run (roadmap) |
+| Testbarkeit | gut | 85 Tests (49 davon Security-Negativtests gegen die Referenzmodelle) + dependency-freier Runner; CI grün; **offen:** Angriffstest gegen die produktiven Komponenten |
 | Reproduzierbarkeit | gut | Klon + Testlauf verifiziert (siehe reproduzierbarkeits-Nachweis in Paket C); KEINE externen Geheimnisse nötig |
 | Observability | mittel | Dashboard, Log-Dateien benannt; kein Instrumentierungs-/Metrik-Konzept öffentlich dokumentiert |
 | Zuverlässigkeit | gut | Watchdog-Stufen, Busy/Idle-Logik, Wiederholungs-Schutz dokumentiert; Guard-Reihe noch Langzeit offen |
@@ -34,9 +34,12 @@ Systemzustände am Referenzsystem.
 
 ## Konkrete Verbesserungen (priorisiert)
 
-- **P1 — Security-Negativtests integrieren** (Paket B): Reproduzierbare Offensiv-
-  tests für Allowlist/HMAC/nonce/Pfad in CI; Roadmap-Punkt „Umgehungs-Tests“
-  dann als erledigt markieren.
+- **P1 — Security-Negativtests gegen die Referenzmodelle** — **erledigt**
+  (Commit `c6aca64`): 49 reproduzierbare Negativtests (Allowlist/HMAC/nonce/Pfad/
+  Injection/Port) laufen in CI gegen die `examples/`-Referenzmodelle.
+  **Weiter offen:** Angriffstest gegen die **produktiven** Verifier-/Broker-
+  Endpunkte am Referenzsystem — der Roadmap-Punkt „Umgehungs-Tests“ ist damit
+  nur teilweise erledigt.
 - **P1 — `implementation-status.md` pflegen** und im README verlinken (klares
   Signal: „wir wissen, was real ist“).
 - **P2 — Observability-Abschnitt**: Ein kompakter docs/observability.md, der

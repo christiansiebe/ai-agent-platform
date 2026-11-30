@@ -107,7 +107,7 @@ auf das Originalsystem nötig) und werden in CI ausgeführt:
 
 | Prüfung | Befehl | Ergebnis (2026-11-30) |
 |---|---|---|
-| Vertrags-/Filter-Tests (Koordinator) | `python3 tests/runtests.py` | 36/36 ok |
+| Test-Suite (Referenzmodelle + Security-Negativtests) | `python3 tests/runtests.py` | 85/85 ok |
 | Markdown-Verweise | `python3 tests/linkcheck.py` | OK (alle relativen Links vorhanden) |
 | Secret-/Datenschutz-Scan | `python3 tests/secretscan.py` | OK (keine Funde) |
 | Mermaid-Syntax | CI-Job `mermaid` | siehe GitHub-Actions |

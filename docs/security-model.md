@@ -65,9 +65,9 @@ docs/technical-evidence/verifier.md
 | Grenze | Belegt? | Verifiziert durch Tests? |
 |---|---|---|
 | Benutzer-/Prozesstrennung Verifier/Broker | ja (Lese-/Permissions-Analyse) | teils (Mechanik im Code), Feld-Test offen |
-| Broker-Allowlist + 403 | ja (Code) | ja (Negativtests, aber Prefix-Lücke → Befund unten) |
-| nonce-Replay-Schutz (Broker/Verifier) | ja (Code) | ja (Negativtests, Abschnitt 6) |
-| Verifier-Verdict-Signatur | ja (Code) | harness-Test (tests/) + Negativtests |
+| Broker-Allowlist + 403 | ja (Code) | am Referenzmodell (Negativtests, aber Prefix-Lücke → Befund unten) |
+| nonce-Replay-Schutz (Broker/Verifier) | ja (Code) | am Referenzmodell (Negativtests, Abschnitt 6) |
+| Verifier-Verdict-Signatur | ja (Code) | Modell-Harness (tests/) + Negativtests am Referenzmodell |
 | Read-only-Zwang | Verhaltensregel + Filter | organisatorisch (Prompt/String), kein Härtungstest |
 
 Siehe auch: docs/decisions/ADR-007 (Sicherheitsgrenzen).
@@ -78,6 +78,12 @@ Reproduzierbare Negativtests, die belegen, dass die Grenzen greifen — bzw.
 explizit benennen, wo ein erwarteter Negativfall **nicht** greift. Alle Tests
 laufen ohne Netz/root/Produktiv-Ressourcen und sind Teil von
 `python3 tests/runtests.py` (und pytest).
+
+> **Einordnung:** Diese Negativtests prüfen ausschließlich die **isolierten
+> Referenzmodelle** (`examples/`). Sie belegen das Modellverhalten der
+> Sicherheitsmechanismen, ersetzen **keinen** Angriffstest gegen die produktiven
+> Verifier-/Broker-Endpunkte am Referenzsystem — ein solcher Feldtest wurde
+> nicht durchgeführt (siehe docs/testing.md, Abschnitt C).
 
 | Datei | Fälle | Was belegt wird |
 |---|---|---|
