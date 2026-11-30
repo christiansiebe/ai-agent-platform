@@ -45,7 +45,8 @@ jobs:
         run: pip install pytest ruff --quiet
 
       - name: Lint (nicht blockierend)
-        run: ruff check examples tests || echo "Ruff-Fund (nicht blockierend): bitte sichten"
+        run: |
+          ruff check examples tests || echo "Ruff-Fund (nicht blockierend) - bitte sichten"
 
       - name: Tests
         run: python3 -m pytest tests/ -q
