@@ -10,7 +10,10 @@ CI: [.github/workflows/ci.yml](../.github/workflows/ci.yml). Grundsatz: **keine
 Abhängigkeit vom Odroid, von privaten APIs oder kostenpflichtigen Diensten.**
 
 - **Markdown & Links:** alle Markdown-Dateien werden geparst; alle relativen
-  Links werden auf Existenz geprüft (tests/linkcheck.py).
+  Links werden auf Existenz geprüft. Zusätzlich findet tests/linkcheck.py
+  Backtick-Referenzen, die wie relative Repo-Pfade aussehen, aber nicht
+  existieren — damit abweichende Dateinamen zwischen Doku und Repo automatisch
+  auffallen, ohne dass dafür ein GitHub-Lauf nötig ist.
 - **Secret-Scan:** tests/secretscan.py prüft alle Textdateien auf Token-/Key-/
   Passwort-/Chat-ID-/Privatadress-Muster.
 - **Python-Linting/Syntax:** `python -m py_compile` + `ruff` (falls installierbar)
@@ -21,7 +24,7 @@ Abhängigkeit vom Odroid, von privaten APIs oder kostenpflichtigen Diensten.**
     Verhalten aus `/opt/ohverifier/verifier.py`.
   - `tests/test_broker_model.py`: isoliertes Allowlist-Modell (403-Fälle,
     Pfad-/Unit-/Paketprüfung) gemäß realem `/opt/ohbroker/broker.py`.
-  - `tests/test_koordinator_model.py`: JSON-Vertrag `{hat_befehl,befehl,ziel}`,
+  - `tests/test_koordinator_contract.py`: JSON-Vertrag `{hat_befehl,befehl,ziel}`,
     Kanal-Filter, noop-Cooldown — gemäß realem `groq_koordinator.py`.
   - `tests/test_dispatcher_state.py`: Event-Statusübergänge
     (PENDING→PROCESSING→DONE/FAILED, Backoff) gemäß realem

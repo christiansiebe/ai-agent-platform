@@ -56,4 +56,4 @@ Ausgabe:
   2→4 Chats; RAM frei mehrere hundert MB, kein OOM im beobachteten Fenster).
 - **Offen:** Langzeitvalidierung der rekonstruierten Guard-Logik über mehrere
   Tage (docs/reliability.md, roadmap.md).
-- Reproduzierbar: `tests/test_resources_model.py` (isolierte Modell-Logik).
+- Reproduzierbar: `tests/test_resource_model.py` (isolierte Modell-Logik).

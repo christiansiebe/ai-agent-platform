@@ -107,7 +107,11 @@ Standard-GitHub-Runnern.
 
 Stand 2026-11-30: Koordinator, Dispatcher, Production Keeper, Health-Watch,
 Broker, Verifier, Ressourcen-Guard produktiv; Scheduler im SHADOW-Modus;
-alarmierende Details in [docs/status.md](docs/status.md).
+alarmierende Details in [docs/status.md](docs/status.md). Die vollständige
+Trennung „produktiv / Referenzmodell / dokumentiert / geplant / offen“ ist in
+[docs/implementation-status.md](docs/implementation-status.md) dokumentiert,
+die Selbsteinschätzung der Projekt-/Portfolioqualität in
+[docs/portfolio-review.md](docs/portfolio-review.md).
 
 ## Betreiberleistung vs. KI-generierter Code
 

@@ -41,4 +41,4 @@ zurück an den Ursprungs-Chat. Kein interner Kanal, keine externen Agenten.
 - Feldverhalten: **beobachtet** (Läufe mit `hat_befehl=true/false`, Filter-
   Treffer; groq_koordinator.log).
 - Reproduzierbar: Vertrags-/Filter-Modell als Test-Harness in
-  `tests/test_koordinator_model.py`.
+  `tests/test_koordinator_contract.py`.
