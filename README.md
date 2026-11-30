@@ -1,63 +1,130 @@
-# AI-Agent-Platform (Odroid N2+)
+# AI Agent Platform
 
 Autonome KI-Agentenplattform auf einem ARM-Server (Odroid N2+, 3,7&nbsp;GB RAM).
-Mehrere OpenHands-Agent-Chats bearbeiten parallele Themen; eine lokale
-Orchestrierung verteilt Arbeit, hält das System gesund und erzwingt read-only
-Verhalten in Produktiv-Themen.
+Eine Orchestrierung aus Dispatcher, Koordinator (Befehls-KI), Verifier,
+Berechtigungsbroker und selbstheilenden Watchdogs verteilt Arbeit auf parallele
+OpenHands-Agenten-Chats — mit klaren Ressourcengrenzen und einem
+erzwungenen read-only-Verhalten für produktive Betriebsthemen.
 
-> **Dokumentationsstand:** erfasst am 2026-11-30 (lesend aufgenommen).
-> Funktionen sind im Text als **produktiv / getestet / experimentell / geplant /
-> nicht verifiziert** gekennzeichnet. Kein Code, keine Logs, keine Secrets.
+> **Ehrlichkeits-Prinzip:** Dieses Repository beschreibt nur, was **tatsächlich
+> erfasst, beobachtet, geprüft oder implementiert** wurde. Statuskennzeichnungen
+> (produktiv / getestet / experimentell / geplant / nicht verifiziert) werden
+> konsequent gesetzt. Kein Code / keine Architektur wird hier erfunden oder
+> geschönt. **Erfassungsstand: 2026-11-30.**
 
-## Funktionsumfang (Überblick)
+## Problemstellung
 
-- **Mehrere parallele Agent-Chats** (OpenHands agent-server auf Port 8000) mit
-  themenspezifischen Zuständigkeiten.
-- **Chat-UI** (Port 8790) hinter nginx; Koordinator-Nachrichten sind in jedem
-  Chat als „🤖 Groq-Koord“ markiert.
-- **Groq als Kommandant/Befehls-KI**: klassifiziert Agenten-Berichte und erteilt
-  konkrete nächste read-only Aufträge zurück an den Ursprungs-Chat.
-- **DeepSeek als Agenten-Arbeitsmodell** (Standardlauf der Chats).
-- **Continuous Dispatcher**: startet die nächste ausführbare Aufgabe direkt nach
-  einem Agenten-Abschluss (ereignisgesteuert, ohne Warte-Timer).
-- **Production Keeper**: hält (zeitgesteuert) mindestens einen Chat produktiv
-  am Laufen, mit begrenzter Parallellität.
-- **Verifikation**: unabhängige Prüfinstanz (Verdict), Liefer-/Zustell-Nachweis
-  bevor Aufträge als „zugestellt“ gelten.
-- **Selbstheilung**: 2-min-Health-Watch und mehrere Wächter starten ausgefallene
-  Dienste neu.
-- **Ressourcen-Guard**: begrenzt parallele Chats anhand von RAM und PSI.
+Klassische Single-Agent-Chats bearbeiten genau ein Thema und stoppen danach —
+das lässt parallele Themen, Folgeaufträge, Verifikation von Ergebnissen,
+Ressourcenüberlastung und Ausfälle ungelöst. Diese Plattform adressiert genau
+diese fünf Punkte auf einem ressourcenarmen ARM-Server:
 
-## Inhalt
+1. **Parallelität** statt Einzel-Chat: mehrere themenbezogenen Agenten gleichzeitig.
+2. **Ereignisgesteuerte Folgearbeit** statt Warte-Timer (Dispatcher).
+3. **Verifizierbare Ergebnisse** statt „hat das gemacht“ (unabhängiger Verifier).
+4. **Ressourcenschutz** auf 3,7&nbsp;GB RAM (dynamische Parallelitätsgrenzen).
+5. **Selbstheilung** statt manuellem Eingreifen (Watchdog-Stufen).
 
-| Datei | Inhalt |
-|---|---|
-| [README.md](README.md) | dies |
-| [docs/architecture.md](docs/architecture.md) | Systemarchitektur und Datenflüsse |
-| [docs/agents.md](docs/agents.md) | Agenten und Zuständigkeiten |
-| [docs/orchestration.md](docs/orchestration.md) | Dispatcher, Commander, Goal Engine, Projektsteuerung |
-| [docs/verification.md](docs/verification.md) | Verifikation, Tests, Sicherheitsmechanismen |
-| [docs/resource-management.md](docs/resource-management.md) | RAM, CPU, parallele Agenten, Limits |
-| [docs/technology-stack.md](docs/technology-stack.md) | Technologien und Abhängigkeiten |
-| [docs/status.md](docs/status.md) | aktueller Entwicklungsstand |
-| [docs/evidence-index.md](docs/evidence-index.md) | Nachweise mit Dateipfaden und Messergebnissen |
-| [architecture/](architecture/) | bereinigte Architekturübersichten |
+## Architekturübersicht
 
-## Autorenschaft — KI vs. Betreiber
+```
+  Nutzer ──► Chat-UI (agent-ui, :8790, nginx)
+                  │
+              agent-server (:8000)
+   ┌──────────────┼──────────────────────┐
+   │   Koordinator (Groq, JSON-Befehle)  │
+   │   Continuous-Dispatcher             │
+   │   Production Keeper (min. 1 aktiv)  │
+   │   Scheduler (SHADOW-Beobachtung)    │
+   └──────┬───────────────┬──────────────┘
+          │ Verifikation  │ Berechtigung
+   oh-verifier (eigener  │ oh-broker (Allowlist, eigener
+   User, HMAC-Verdict)   │ User, Unix-Socket)
+          │              │
+   Ressourcen: agent-parallel-guard (RAM/PSI → Run-Limit)
+   Watchdogs: system-health-watch (2 min), guards, Reaper
+```
 
-Diese Plattform ist ein echtes Betriebssystem. Große Teile der Implementierung
-wurden **von autonomen KI-Agenten (OpenHands) erzeugt**, im Auftrag und unter
-**Konzeption, Steuerung und Prüfung des Betreibers**. Der Betreiber entscheidet,
-was umgesetzt wird und was in Produktion geht; nichts Wichtiges wird autonom
-produktiv umgestellt. KI-generierte Bausteine sind im Text nicht gesondert
-gekennzeichnet — sie sind der Regelfall; die Kennzeichnungen beziehen sich auf
-den **Betriebsstatus einer Funktion** (produktiv/getestet/experimentell/…).
+Vollständige Mermaid-Diagramme: [architecture/diagrams/](architecture/diagrams/).
+Detaillierte Schichtbeschreibung: [docs/architecture.md](docs/architecture.md).
 
-## Sicherheit & Datenschutz
+## Technische Besonderheiten
 
-- **Keine Secrets** in diesem Repository (Keys, Token, Passwörter, Chatverläufe).
-- **Keine vollständigen Datenbanken oder Logs.**
-- Interne Pfade dienen ausschließlich als Nachweis (docs/evidence-index.md).
-- **Read-only-Prinzip**: die dokumentierte Orchestrierung erteilt ausschließlich
-  lesende Aufträge; produktive Änderungen (Firmware-Flash, Heizungs-/HA-Schreiben)
-  sind ausdrücklich verboten und werden in der Befehls-KI erzwungen.
+- **Tatsächlich relevante Punkte (belegt, siehe docs/):**
+  - Ereignisgesteuerter Dispatcher mit persistenter Event-Queue, ACK und
+    exponentiellen Backoff statt Warte-Timern.
+  - Groq-Koordinator mit striktem JSON-Vertrag (`hat_befehl/befehl/ziel`),
+    Kanal-Filter und noop-Cooldown.
+  - **Verifier mit belegter technischer Trennung** (eigener Benutzer `ohverify`,
+    eigener Schlüssel, Unix-Socket, HMAC-SHA256, nonce-/Zeitfenster-Schutz).
+  - **Broker mit Allowlist** (nur freigegebene Units/Pakete/Pfade, kein `shell=True`,
+    nonce-Replay-Schutz).
+  - Ressourcen-Guard misst RAM (`/proc/meminfo`) und PSI (`/proc/pressure/*`).
+  - Selbstheilung in Stufen mit Neustart-Loop-Schutz.
+
+## Agenten-Orchestrierung
+
+- Ein Chat = ein Thema; Folgeaufträge gehen zurück an den Ursprungs-Chat.
+- Dispatcher startet die nächste QUEUED-Aufgabe sofort nach Abschluss.
+- Production Keeper hält (zeitgesteuert) mindestens einen Chat aktiv.
+- Zustellung gilt erst „zugestellt“, wenn Verifikation bestätigt.
+→ [docs/orchestration.md](docs/orchestration.md), [docs/agents.md](docs/agents.md)
+
+## Ressourcenmanagement
+
+RAM-basierte, dynamische Parallelitätsgrenze; Production Keeper mit Poll ~10&nbsp;s,
+Zielwert konfigurierbar (Default 4), CPU-/RAM-Wächter. Große Dateien gehören auf
+die SSD (`/mnt/ssd`, **ext4**), nie nach `/tmp` (tmpfs).
+→ [docs/resource-management.md](docs/resource-management.md)
+
+## Verifikation und Sicherheit
+
+- **Unabhängiger Verifier**: Verdicts `VERIFIED / VERIFICATION_FAILED /
+  INCOMPLETE / NOT_TESTED`, HMAC-signiert, Replay-Schutz.
+- **Berechtigungsbroker**: Allowlist-Aktionen, kein freier Befehl.
+- **Read-only-Zwang** auf mehreren Ebenen — bewusst **nicht** nur per System-Prompt
+  (siehe [docs/security-model.md](docs/security-model.md)).
+→ [docs/verification.md](docs/verification.md), [docs/security-model.md](docs/security-model.md)
+
+## Testverfahren
+
+CI (GitHub Actions) ohne Odroid/Secrets: Markdown/Link-Check, Secret-Scan,
+Python-Linting, isolierte Unit-Tests, Mermaid-Syntax-Check. Reproduzierbar auf
+Standard-GitHub-Runnern.
+→ [docs/testing.md](docs/testing.md), [.github/workflows/](.github/workflows/), [tests/](tests/)
+
+## Aktuelle Einschränkungen
+
+- Die Plattform ist **ein laufendes Betriebssystem**, kein reproduzierbares
+  Framework für Dritte; vieles ist betriebsspezifisch konfiguriert.
+- **Agent-parallel-guard ist rekonstruiert** (2026-11-30), Langzeitvalidierung offen.
+- Externe Alarmierung bei Watchdog-Eingriffen ist noch nicht eingerichtet.
+- Umgehungs-Test gegen Prompt-Injection bei OTA/Heizung/HA-Schreiben fehlt;
+  die Grenze ist derzeit real die Berechtigungs-/Benutzer-Trennung.
+→ [docs/status.md](docs/status.md), [docs/reliability.md](docs/reliability.md), [docs/roadmap.md](docs/roadmap.md)
+
+## Entwicklungsstand
+
+Stand 2026-11-30: Koordinator, Dispatcher, Production Keeper, Health-Watch,
+Broker, Verifier, Ressourcen-Guard produktiv; Scheduler im SHADOW-Modus;
+alarmierende Details in [docs/status.md](docs/status.md).
+
+## Betreiberleistung vs. KI-generierter Code
+
+Diese Plattform ist das Ergebnis eines **Betreibers, der ein KI-Agentensystem
+konzipiert, konfiguriert, steuert, integriert und anhand technischer Kriterien
+überprüft**. Ein erheblicher Teil des Implementierungscodes wurde dabei von
+autonomen KI-Agenten (OpenHands) erzeugt, im Auftrag und unter Konzeption und
+Prüfung des Betreibers. Dieses Repository macht diese Arbeit **nachvollziehbar**
+(Architektur-Entscheidungen: [docs/decisions/](docs/decisions/)), ohne einen
+Anspruch zu erheben, dass KI-generierter Code als handgeschriebene
+Implementierung zu werten ist.
+
+## Lizenz & Sicherheit
+
+MIT-Lizenz — siehe [LICENSE](LICENSE). Sicherheit & Verantwortliches Melden:
+[SECURITY.md](SECURITY.md). Mitwirkung: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Kein Produktivcode, keine Secrets, keine Chat-Verläufe, keine Logdumps in
+diesem Repository.** Die hier veröffentlichten Beispiele sind bereinigte,
+isolierte Repräsentationen der realen Schnittstellen (tests/).

@@ -3,7 +3,7 @@
 ## Hardware & Limits (beobachtet 2026-11-30)
 
 - **Odroid N2+** (ARM64), **3,7&nbsp;GB RAM**, zram-Swap.
-- Micro-SD (`/`) = System; SSD (`/mnt/ssd`, btrfs) = Arbeitsdaten. Große Dateien
+- Micro-SD (`/`) = System; SSD (`/mnt/ssd`, ext4) = Arbeitsdaten. Große Dateien
   gehören auf die SSD, nie nach `/tmp` (tmpfs = RAM).
 - **Run-Slot-Limit** des agent-server (beobachtet im Laufzeit-File):
   `limit=14`, dynamisch reduziert durch den Ressourcen-Guard anhand RAM/PSI

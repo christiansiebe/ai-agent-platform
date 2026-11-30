@@ -100,6 +100,22 @@ node … script-Bloecke ok: 1 fehler: 0
 | Zustellung/Verify | `/usr/local/sbin/work_watchdog.py`, `commander_watchdog.py` |
 | Goal-Engine/Backlog | `dev_mandate.py`, `backlog_manager.py` (Konfig unter `/mnt/ssd/coordinator/`) |
 
+## 9. Reproduzierbare Nachweise (in diesem Repository)
+
+Die folgenden Nachweise sind **im Repo jederzeit reproduzierbar** (kein Zugriff
+auf das Originalsystem nötig) und werden in CI ausgeführt:
+
+| Prüfung | Befehl | Ergebnis (2026-11-30) |
+|---|---|---|
+| Vertrags-/Filter-Tests (Koordinator) | `python3 tests/runtests.py` | 36/36 ok |
+| Markdown-Verweise | `python3 tests/linkcheck.py` | OK (alle relativen Links vorhanden) |
+| Secret-/Datenschutz-Scan | `python3 tests/secretscan.py` | OK (keine Funde) |
+| Mermaid-Syntax | CI-Job `mermaid` | siehe GitHub-Actions |
+
+Isolierte Schnittstellen-Repräsentationen: `examples/` (Verdict-/Broker-/
+Koordinator-Vertrag, Dispatcher-State, Ressourcen-Logik).
+Technische Detailnachweise A–F: `docs/technical-evidence/`.
+
 ## Hinweis zur Reproduzierbarkeit
 
 Die Messwerte sind Momentaufnahmen. Zeitstempel beziehen sich auf den

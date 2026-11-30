@@ -10,18 +10,36 @@
 - **Berechtigungsbroker:** `oh-broker` entscheidet über allowlist-basierte
   Aktionen, bevor etwas ausgeführt wird.
 
-## Read-only-Zwang (Sicherheit nach außen)
+## Read-only-Zwang — was ist welche Sicherheitsgrenze?
 
-Der Koordinator-System-Prompt erzwingt für alle erteilten Aufträge:
+**Wichtig:** Ein System-Prompt (LLM-Anweisung) ist **keine** technische
+Sicherheitsgrenze. Er beschreibt erwünschtes Verhalten, kann aber durch das Modell
+oder durch Folgeschritte abweichen. Deshalb wird der Read-only-Zwang an
+**mehreren unabhängigen Ebenen** eingehalten, deren technische Wirkung belegbar ist:
 
-- nur lesen: keine produktiven Änderungen, keine Neustarts, keine Installationen,
-  kein OTA/Flash, kein Schreiben an Heizung/Home-Assistant-Entitäten.
-- keine erfundenen Aufträge; `hat_befehl=false`, wenn kein sinnvoller Schritt besteht.
+1. **Befehls-Ebene (Koordinator):** Der System-Prompt verlangt strukturiert
+   lesende Aufträge (`hat_befehl=false`, wenn kein sinnvoller Schritt besteht).
+   Das ist eine Verhaltens-Regel, **kein** Härtungs-Mechanismus.
+2. **Ausführungs-Filter (technisch, im Code):** `groq_koordinator.py` verwirft
+   erkannte Befehle, die auf verbotene Kanäle/Aktionen verweisen (belegt:
+   ChatGPT-Kanal-Verweis → „nicht gepostet“; Log `groq_koordinator.log`).
+3. **Betriebs-Rahmen (technisch, getrennte Prozesse):**
+   - Agent-Chats laufen als **gewöhnlicher Benutzer** (unprivilegiert); der
+     `oh-broker` (läuft als eigener Benutzer `ohbroker`, Unix-Socket, Allowlist)
+     ist die einzige Brücke für privilegierte Aktionen und erlaubt nur
+     freigegebene Unit-/Paket-/Pfad-Aktionen (siehe docs/security-model.md).
+   - `oh-reaper` beendet Agenten gelöschter Chats; `oh-channel` ist ein
+     unprivilegierter Befehlskanal.
+4. **Umgehungs-Klärung:** Ein Prompt-Injection-/Befehl-Entgleisungs-Szenario bei
+   OTA/Flash/Heizung/HA-Schreiben ist **nicht** durchgetestet; die
+   Sicherheitsgrenze an dieser Stelle ist real nur die Berechtigungs-Schicht
+   (Separate User + Broker-Allowlist), nicht der Prompt. **Diese Grenze ist als
+   offenes Risiko dokumentiert (docs/reliability.md), nicht als gelöst.**
 
-Beleg: In beobachteten Läufen wurden Abschlussberichte (kein offener Schritt) mit
-`hat_befehl=false` behandelt und **nicht** erneut beauftragt; ein Vorschlag, aus
-dem alten (deaktivierten) ChatGPT-Kanal zu lesen, wurde vom Filter verworfen
-(nicht gepostet).
+Beleg von Beobachtung vs. Sicherung: Dass Abschlussberichte mit `hat_befehl=false`
+**nicht erneut beauftragt** wurden und der ChatGPT-Kanal-Vorschlag **nicht
+gepostet** wurde, ist beobachtetes Laufzeitverhalten (Log), **nicht** ein Test
+einer Sicherheitsgarantie.
 
 ## Tests (beobachtet & dokumentiert, 2026-11-25 … 2026-11-30)
 

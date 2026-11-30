@@ -41,7 +41,7 @@ sie treten nur als Ziel von read-only Analysen auf (Sensoren lesen etc.).
 
 ## Speicher
 
-- Micro-SD `/` (System) + SSD `/mnt/ssd` (btrfs; Arbeitsdaten, DBs, Koordination,
+- Micro-SD `/` (System) + SSD `/mnt/ssd` (ext4; Arbeitsdaten, DBs, Koordination,
   Backups). Die Koordinations- und Systemdaten liegen unter `/mnt/ssd/coordinator/`.
 
 ## Abhängigkeits-Hinweis

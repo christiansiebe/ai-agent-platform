@@ -14,7 +14,7 @@ Bearbeitungsauftrag).
 | Dispatcher | `continuous-dispatcher.service` | startet sofort die nächste ausführbare Aufgabe nach Abschluss | produktiv |
 | Production Keeper | `produktionserhalt-daemon.service` | hält (zeitgesteuert) mindestens einen Chat produktiv | produktiv (zeitgesteuert) |
 | Scheduler | `oh-scheduler.service` | erfasst alle Start/Ende-Ereignisse; **SHADOW** (beobachtet nur, steuert nichts) | experimentell (SHADOW) |
-| Verifier | `oh-verifier` (`/opt/ohverifier`) | unabhängige Prüfinstanz, liefert Verdict-Signaturen | produktiv |
+| Verifier | `oh-verifier` (`/opt/ohverifier`) | Prüfinstanz mit **belegter technischer Trennung**: eigener Benutzer `ohverify`, eigener Schlüssel (0600), eigener Unix-Socket, HMAC-Signatur über Verdict, nonce-/Zeitfenster-Schutz | produktiv (Mechanik im Code belegt; Feld-Einsatz siehe testing.md) |
 | Berechtigungsbroker | `oh-broker` (`/opt/ohbroker`) | entscheidet über Allowlist-Aktionen | produktiv |
 | Befehlskanal | `oh-channel` | unprivilegierter, allowlist-basierter Befehlskanal | produktiv |
 | Reaper | `oh-reaper.service` | beendet Agenten, deren Chat gelöscht wurde | produktiv |
