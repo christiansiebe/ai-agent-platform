@@ -1,0 +1,16 @@
+flowchart TD
+    START["Zyklus (ereignisgesteuert)"] --> SCAN["GET /api/conversations/search"]
+    SCAN -->|"running -> finished/paused"| EVT["agent_done-Event (PENDING) in SQLite-Queue"]
+    SCAN -->|"kein Uebergang"| LOOP
+    EVT --> VP["verify_phase abgeschlossener Jobs"]
+    VP --> SP["scan_and_plan (bis DISP_MAX_BATCH): QUEUED-Jobs starten"]
+    SP --> COORD{"offene Arbeit und Koordinator finished/paused?"}
+    COORD -->|"ja (Cooldown frei)"| RESUME["Koordinator-Anregen (1x/Zyklus, 120-s-Cooldown)"]
+    COORD -->|"nein"| PROC["Event verarbeiten (Kette)"]
+    RESUME --> PROC
+    PROC --> ACK{"Verarbeitung ok?"}
+    ACK -->|"ja"| DONE["ACK: DONE + Latenz-Log"]
+    ACK -->|"nein"| FAIL["FAILED: last_error + retry_before (Backoff) + attempts--"]
+    FAIL --> LOOP["naechster Zyklus (PENDING/FAILED wieder aufgreifen)"]
+    DONE --> LOOP
+    LOOP -->|"TTL-Cleanup"| START

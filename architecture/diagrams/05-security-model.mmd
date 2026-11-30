@@ -1,0 +1,23 @@
+flowchart TB
+    AG["Agent-Chat (unprivilegiert)"] -->|"Aktion anfragen (action, args, nonce)"| B["oh-broker (User ohbroker)"]
+    B --> A1{"Aktion in Allowlist?"}
+    A1 -->|"svc.restart"| S1{"Unit erlaubt?"}
+    S1 -->|"ja"| EXEC["Ausfuehren (kein shell=True, Timeout)"]
+    S1 -->|"nein"| DENY1["403 unit_not_allowed"]
+    A1 -->|"pkg.install"| S2{"Paket erlaubt?"}
+    S2 -->|"ja"| EXEC
+    S2 -->|"nein"| DENY2["403 package_not_allowed"]
+    A1 -->|"fs.read_ro"| S3{"realpath unter AUDIT_ROOT?"}
+    S3 -->|"ja"| EXEC
+    S3 -->|"nein"| DENY3["403 path_not_allowed"]
+    A1 -->|"net.port_open (Dry-Run)"| S4{"Port 1024-65535?"}
+    S4 -->|"ja"| DRYRUN["Dry-Run: keine echte Wirkung (experimentell)"]
+    S4 -->|"nein"| DENY4["403 port_not_allowed"]
+    A1 -->|"sonst"| DENY5["403 action_not_allowed"]
+    EXEC --> LOG["Protokoll in actions.jsonl"]
+    DENY1 --> LOG
+    DENY2 --> LOG
+    DENY3 --> LOG
+    DENY4 --> LOG
+    DENY5 --> LOG
+    V["oh-verifier (User ohverify, eigener Key 0600)"] ---|"getrennte Prozesse; Agent kann Key nicht lesen"| B

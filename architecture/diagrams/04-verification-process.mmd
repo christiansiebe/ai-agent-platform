@@ -1,0 +1,19 @@
+flowchart TD
+    REQ["Anfrage: subject, nonce, ts, checks"] --> M1{"Felder vollstaendig?"}
+    M1 -->|"nein"| INC1["INCOMPLETE (missing_fields)"]
+    M1 -->|"ja"| M2{"nonce schon gesehen?"}
+    M2 -->|"ja"| INC2["INCOMPLETE (nonce_reused)"]
+    M2 -->|"nein"| M3{"ts im erlaubten Zeitfenster?"}
+    M3 -->|"nein"| INC3["INCOMPLETE (stale / future_ts / bad_ts)"]
+    M3 -->|"ja"| M4{"checks vorhanden?"}
+    M4 -->|"nein"| NT["NOT_TESTED (no_checks)"]
+    M4 -->|"ja"| RUN["Checks real ausfuehren (exit vs expect)"]
+    RUN --> M5{"alle exit == expect?"}
+    M5 -->|"ja"| V["VERIFIED"]
+    M5 -->|"nein"| VF["VERIFICATION_FAILED"]
+    V --> SIG["HMAC-SHA256-Signatur + Ledger-Eintrag"]
+    VF --> SIG
+    INC1 --> SIG
+    INC2 --> SIG
+    INC3 --> SIG
+    NT --> SIG

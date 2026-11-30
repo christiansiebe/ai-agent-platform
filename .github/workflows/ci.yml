@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: Doku, Links, Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Markdown-Verweise prüfen
+        run: python3 tests/linkcheck.py
+
+      - name: Secret-/Datenschutz-Scan
+        run: python3 tests/secretscan.py
+
+      - name: Markdown-Lint (warnend, blockiert nicht)
+        run: |
+          if command -v markdownlint >/dev/null 2>&1; then
+            markdownlint docs/ architecture/ README.md
+          else
+            echo "markdownlint nicht installiert — Schritt übersprungen (nicht blockierend)"
+          fi
+
+  python:
+    name: Python-Tests (isoliert)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Python-Syntax
+        run: |
+          python3 -m compileall -q examples tests
+          python3 -m py_compile tests/linkcheck.py tests/secretscan.py
+
+      - name: Lint (ruff, optional)
+        run: |
+          pip install ruff --quiet || echo "ruff-Install fehlgeschlagen — übersprungen"
+          ruff check examples tests || echo "Ruff-Fund (nicht blockierend): bitte sichten"
+
+      - name: Tests
+        run: python3 -m pytest tests/ -q
+
+  mermaid:
+    name: Mermaid-Syntax (optional)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if command -v npx >/dev/null 2>&1; then
+            npx --yes @mermaid-js/mermaid-cli@latest \
+              --input architecture/diagrams --output /tmp/mmd --quiet || echo "Mermaid-CLI fehlgeschlagen — bitte sichten"
+          else
+            echo "npx nicht verfügbar — Schritt übersprungen"
+          fi

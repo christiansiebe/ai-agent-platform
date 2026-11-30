@@ -1,0 +1,34 @@
+flowchart TB
+    U["Betreiber / Nutzer"] --> UI["Chat-UI (agent-ui :8790, nginx)"]
+    UI --> AS["agent-server :8000 (parallele Agent-Chats)"]
+
+    subgraph ORCH["Orchestrierung"]
+        K["Koordinator (Groq, JSON-Befehle)"]
+        D["Continuous-Dispatcher"]
+        PK["Production Keeper"]
+        SC["Scheduler (SHADOW)"]
+    end
+
+    subgraph VER["Verifikation & Berechtigung"]
+        V["oh-verifier (User ohverify, HMAC-Verdict)"]
+        B["oh-broker (User ohbroker, Allowlist)"]
+    end
+
+    subgraph RES["Ressourcen & Recovery"]
+        G["agent-parallel-guard (RAM/PSI)"]
+        HW["system-health-watch (2 min)"]
+        RG["Reaper / guards"]
+    end
+
+    AS -->|"agent_final_response"| K
+    K -->|"read-only Folgeauftrag"| AS
+    AS -->|"Abschluss-Events"| D
+    D -->|"naechste QUEUED-Aufgabe"| AS
+    PK -->|"Minimal-Betrieb starten"| AS
+    SC -->|"beobachtet Start/Ende (nur lesen)"| AS
+    D --> V
+    D --> B
+    AS -->|"privilegierte Aktion (Allowlist)"| B
+    G --> AS
+    HW -->|"start/restart"| ORCH
+    RG --> AS

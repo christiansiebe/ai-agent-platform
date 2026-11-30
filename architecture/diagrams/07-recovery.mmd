@@ -1,0 +1,28 @@
+flowchart TD
+    HW["system-health-watch.timer (2 min)"] --> C1{"produktionserhalt-daemon aktiv?"}
+    C1 -->|"nein"| S1["start"]
+    HW --> C2{"groq-koordinator.timer aktiv?"}
+    C2 -->|"nein"| R2["restart"]
+    HW --> C3{"groq-koordinator-guard.timer aktiv?"}
+    C3 -->|"nein"| R3["restart"]
+    HW --> C4{"agent-server :8000 erreichbar?"}
+    C4 -->|"nein"| M4["melden (Restart uebernimmt dedizierter agent-Guard)"]
+    HW --> C5{"Koordinator-Log >15 min ohne Aktivitaet?"}
+    C5 -->|"ja"| R5["Lauf stoppen + Timer neu starten"]
+    HW --> C6{"kein produktiver Chat und Daemon ohne Aktivitaet >15 min?"}
+    C6 -->|"ja"| R6["produktionserhalt-daemon neu starten"]
+    HW --> C7{"RAM <120 MB?"}
+    C7 -->|"ja"| W7["Warnung im Log"]
+    C1 -->|"ja"| OK["kein Eingriff"]
+    C2 -->|"ja"| OK
+    C3 -->|"ja"| OK
+    C4 -->|"ja"| OK
+    C5 -->|"nein"| OK
+    C6 -->|"nein"| OK
+    C7 -->|"nein"| OK
+    S1 --> LOG["system_health.log (ALARM) + Schleifenschutz: idempotente Units, Backoff/Cooldown"]
+    R2 --> LOG
+    R3 --> LOG
+    R5 --> LOG
+    R6 --> LOG
+    W7 --> LOG

@@ -1,0 +1,13 @@
+flowchart LR
+    S["Chat erstellt (created)"] --> R["running (arbeitet am Thema)"]
+    R -->|"Agent schliesst Runde ab"| F["finished / paused"]
+    F --> B["agent_final_response liegt vor"]
+    B --> K{"Koordinator bewertet"}
+    K -->|"hat_befehl=true, read-only"| R
+    K -->|"hat_befehl=false / noop-Cooldown"| E["Ende dieser Runde (kein Repost)"]
+    F -->|"agent_done-Event"| D["Dispatcher verarbeitet"]
+    D -->|"naechste QUEUED-Aufgabe"| R
+    D -->|"keine Arbeit"| E
+    R -->|"Ressourcen-Guard lehnt ab"| W["wartet (Slots voll)"]
+    W -->|"Slot frei"| R
+    E -->|"Thema abgeschlossen"| A["archiviert / beruhigt"]

@@ -1,0 +1,15 @@
+flowchart TD
+    MEM["Messung: /proc/meminfo (MemAvailable)"] --> G["agent-parallel-guard"]
+    PSI["Messung: /proc/pressure/memory + cpu"] --> G
+    G --> ST{"Zustand aus RAM/PSI ableiten"}
+    ST -->|"avail < 350 MB oder hard-limit"| CR["critical / hard-limit"]
+    ST -->|"avail < 500 MB"| W1["warning"]
+    ST -->|"normal"| N["normal"]
+    CR --> RL["/run/agent-run-limit.current (limit/in_use/auto_quota) + state.json"]
+    W1 --> RL
+    N --> RL
+    RL --> ACQ{"agent-Chat verlangt Slot (acquire)"}
+    ACQ -->|"running >= limit oder RAM zu knapp"| DENY["Start abgelehnt -> Chat wartet"]
+    ACQ -->|"frei"| GO["Start erlaubt"]
+    PK["Production Keeper (Poll ~10 s, MAX_PARALLEL)"] -->|"haelt Minimum/Wunschwert"| DENY
+    PK --> GO
