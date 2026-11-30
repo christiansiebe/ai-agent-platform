@@ -65,9 +65,52 @@ docs/technical-evidence/verifier.md
 | Grenze | Belegt? | Verifiziert durch Tests? |
 |---|---|---|
 | Benutzer-/Prozesstrennung Verifier/Broker | ja (Lese-/Permissions-Analyse) | teils (Mechanik im Code), Feld-Test offen |
-| Broker-Allowlist + 403 | ja (Code) | nein (Umgehung nicht getestet) |
-| nonce-Replay-Schutz (Broker/Verifier) | ja (Code) | nein (kein eigener Angriffstest) |
-| Verifier-Verdict-Signatur | ja (Code) | harness-Test (tests/) |
-| Read-only-Zwang | Verhaltensregel + Filter | beobachtetes Laufzeitverhalten, kein Härtungstest |
+| Broker-Allowlist + 403 | ja (Code) | ja (Negativtests, aber Prefix-Lücke → Befund unten) |
+| nonce-Replay-Schutz (Broker/Verifier) | ja (Code) | ja (Negativtests, Abschnitt 6) |
+| Verifier-Verdict-Signatur | ja (Code) | harness-Test (tests/) + Negativtests |
+| Read-only-Zwang | Verhaltensregel + Filter | organisatorisch (Prompt/String), kein Härtungstest |
 
 Siehe auch: docs/decisions/ADR-007 (Sicherheitsgrenzen).
+
+## 6. Negativtests (Security-Audit, 2026-11-30)
+
+Reproduzierbare Negativtests, die belegen, dass die Grenzen greifen — bzw.
+explizit benennen, wo ein erwarteter Negativfall **nicht** greift. Alle Tests
+laufen ohne Netz/root/Produktiv-Ressourcen und sind Teil von
+`python3 tests/runtests.py` (und pytest).
+
+| Datei | Fälle | Was belegt wird |
+|---|---|---|
+| `tests/test_security_verifier.py` | 14 | HMAC mit falschem Schlüssel, Signatur bindet alle Felder, nonce-Replay (2. Aufruf abgelehnt), Zeitfenster (stale/future/bad_ts + Toleranz), fehlende Pflichtfelder, kein stilles `VERIFIED` ohne Checks |
+| `tests/test_security_broker.py` | 21 | Pfad-Traversal `../` (blockiert), Unit/Paket/Aktion nicht in Allowlist → 403, Argument-Injection, Port-Typ/Range, nonce-Pflicht/-Replay, „nonce allein = keine Freigabe", kein `shell=True` im Modell |
+| `tests/test_security_koordinator.py` | 8 | Striktes JSON → Fail-Safe, Kanal-Filter case-insensitiv, noop-Cooldown je Chat, Berichts-Hash — als organisatorische Kontrolle |
+| `tests/test_security_resource.py` | 6 | Resource-Guard: hard-limit-/RAM-Verweigerung ohne freien Slot |
+
+**Bestätigte Befunde (erwarteter Negativfall greift NICHT):**
+
+1. **Broker-Referenzmodell `fs.read_ro` Prefix-Lücke (Schwesterverzeichnis).**
+   Im Modell `examples/broker_harness.py` entfernt
+   `os.path.realpath(audit_root)` den abschließenden Separator, sodass
+   `path.startswith(root)` auch Pfade *außerhalb* des Roots akzeptiert
+   (`/mnt/ssd/audit2/…`, `/mnt/ssd/audit_secret/…`).
+   `test_BEFUND_sibling_prefix_bypass_greift_nicht` friert das fehlerhafte
+   Modellverhalten ein; `test_BEFUND_fixpraedikat_mit_separator_blockiert_sibling`
+   zeigt die Korrektur (`root + os.sep`).
+   **Wichtig (Integrator-Verifikation am 2026-11-30):** Der **echte** Broker
+   (`/opt/ohbroker/broker.py`) prüft gegen den fest verdrahteten
+   `AUDIT_ROOT = "/mnt/ssd/audit/"` **mit** Slash und blockiert damit
+   Schwesterverzeichnisse derzeit korrekt — er ist aktuell NICHT von der
+   Sibling-Lücke betroffen. Empfohlen wird trotzdem ein defensiver Fix im
+   Produktiv-Code (Prädikat `root + os.sep` statt bloßem `startswith`), damit
+   die Prüfung nicht von der konfigurierten Schreibweise des Roots abhängt.
+   Dieser Eingriff betrifft eine Sicherheitsgrenze → nur mit Freigabe.
+2. **Koordinator-Kanal-Filter ist ein reiner Substring-Filter.** Umschreibungen
+   wie `chat-gpt` oder `chat gpt` umgehen ihn
+   (`test_BEFUND_umschreibung_umgeht_kanal_filter_greift_nicht`). Beleg: Der
+   Filter ist organisatorisch (Prompt/String), nicht technisch; die technische
+   Grenze ist die Benutzer-/Berechtigungstrennung.
+3. **Root-Verweigerung ist nicht im Modell-Harness abgebildet.** Die reale
+   Weigerung (Start als `euid==0` → `sys.exit`) existiert nur im
+   Produktiv-Code; im Modell ist das nächstliegende Analogon die Ablehnung
+   ohne Pflichtfeld/nonce (Verifier `INCOMPLETE`, Broker `missing_nonce`),
+   die per Negativtest belegt ist.

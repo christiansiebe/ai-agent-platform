@@ -29,6 +29,11 @@ Abhängigkeit vom Odroid, von privaten APIs oder kostenpflichtigen Diensten.**
   - `tests/test_dispatcher_state.py`: Event-Statusübergänge
     (PENDING→PROCESSING→DONE/FAILED, Backoff) gemäß realem
     `continuous_dispatcher.py`.
+  - `tests/test_security_*.py` (verifier/broker/koordinator/resource):
+    **Negativtests** gegen die Referenzmodelle (HMAC-Falschschlüssel,
+    nonce-Replay, Zeitfenster, Pfad-Traversal, Allowlist-Verletzung, Injection,
+    Port-Zwang, hard-limit) — Einzelheiten und bestätigte Befunde in
+    docs/security-model.md Abschnitt 6.
 - **Mermaid-Syntax:** falls `npx @mermaid-js/mermaid-cli` verfügbar, wird
   `architecture/diagrams/*.mmd` auf Syntax geprüft (Job ist **nicht** hard-fail,
   wenn die CLI nicht installiert werden kann — dokumentiert).
@@ -49,9 +54,11 @@ Produktivcodes** und enthalten keine Betriebsdetails.
 
 ## C) Nicht durchgeführt / offen
 
-- Systematischer **Umgehungs-/Härtungstest** von Broker-Allowlist und Verifier.
+- Umgehungs-/Härtungstests decken die **Referenzmodelle** ab (siehe A).
+  **Nicht abgedeckt:** Angriffstest gegen die **produktiven** Broker-/Verifier-
+  Endpunkte oder deren nonce-Speicher auf dem Originalsystem (nur
+  Lese-/Code-Analyse; keine destruktiven Tests auf produktiven Systemen).
 - **Feld-Langzeitvalidierung** des rekonstruierten Ressourcen-Guards.
-- **Eigenständiger Angriffstest** auf nonce-Replay (nur Code-Inspektion).
 - **A/B-/Last-Test** der Koordination; nur Einzelbeobachtungen.
 
 > Keine künstlichen Testergebnisse. In (B) sind nur **tatsächlich erfasste**

@@ -14,8 +14,11 @@ Reihenfolge nach Risiko/Wert.
 
 ## Mittelfristig (Verifikation & Härtung)
 
-- [ ] **Umgehungs-Test-Suite** für Broker-Allowlist (Pfad-Traversal,
+- [~] **Umgehungs-Test-Suite** für Broker-Allowlist (Pfad-Traversal,
   Commando-Injection, nonce-Replay) und Verifier (Feld-Malformation).
+  **Teil erledigt 2026-11-30:** Negativtests gegen die Referenzmodelle
+  (`tests/test_security_*.py`, 49 Fälle). **Offen:** Angriffstest gegen die
+  produktiven Endpunkte/nonce-Speicher (nur mit Freigabe und isoliert).
 - [ ] **Prompt-Injection-Abwehrfall** für OTA/Heizung/HA-Schreiben definieren und
   durchgetestet in einer isolierten Testumgebung praktisch nachweisen.
 - [ ] `net.port_open` im Broker entweder **echt implementieren** oder als
