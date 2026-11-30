@@ -53,11 +53,11 @@ GitHub-Links: <https://github.com/christiansiebe/ai-agent-platform/commits/main>
 
 - GitHub Actions-Workflow `.github/workflows/ci.yml` mit 3 Jobs (quality: Markdown-Linkcheck
   + Secret-Scan; python: Syntax + pytest + ruff; mermaid: Mermaid-Syntax-Check, optional).
-- Letzte Runs (API, 2026-11-30): **`80853ba` success** (alle 3 Jobs: python,
-  quality, mermaid), **`c8a4c7b` success**, `c6aca64` success, `47ee784` success;
-  `3071901` lief `failure` (Linkcheck: ADR-Glob) und wurde in `c8a4c7b` behoben.
-  Frühere Runs (`0630f9f`, `36fef35`, `5a6650d`) liefen `failure`, weil die CI
-  dort noch repariert wurde — durch die Folge-Commits behoben.
+- Letzte Runs (API, 2026-11-30): **`fe0295c` success** (alle 3 Jobs: python,
+  quality, mermaid), **`80853ba` success**, **`c8a4c7b` success**, `c6aca64`
+  success, `47ee784` success; `3071901` lief `failure` (Linkcheck: ADR-Glob) und
+  wurde in `c8a4c7b` behoben. Frühere Runs (`0630f9f`, `36fef35`, `5a6650d`)
+  liefen `failure`, weil die CI dort noch repariert wurde — durch die Folge-Commits behoben.
 - Lokale Verifikation (2026-11-30): `python3 tests/runtests.py` → **85 Tests ok**;
   `tests/linkcheck.py` → 36 Markdown-Dateien, alle Links ok; `tests/secretscan.py` → keine Funde.
 
