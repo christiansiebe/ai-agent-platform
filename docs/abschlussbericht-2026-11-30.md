@@ -18,7 +18,7 @@ verbleibenden Risiken. Er trennt **belegt umgesetzt** von **offen/Risiko**.
 | 3 | Professionelle Repo-Struktur + Knuth-Dateien | ✅ umgesetzt | LICENSE, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md, docs/ |
 | 4 | Mermaid-Architekturdiagramme (7) | ✅ umgesetzt | `architecture/diagrams/01..07-*.mmd` |
 | 5 | Technische Nachweise A–F | ✅ umgesetzt | `docs/technical-evidence/` (dispatcher, koordinator, verifier, broker, resources, watchdogs) |
-| 6 | ADRs (echte Entscheidungen) | ✅ umgesetzt | `docs/decisions/ADR-0001..0007` |
+| 6 | ADRs (echte Entscheidungen) | ✅ umgesetzt | [docs/decisions/ADR-0001](decisions/ADR-0001-openhands-agent-runtime.md) … [ADR-0007](decisions/ADR-0007-security-boundaries.md) (7 Stück) |
 | 7 | Tests + GitHub-Actions CI | ✅ umgesetzt | `tests/` (9 Testdateien, 85 Tests grün), `.github/workflows/ci.yml`, CI green |
 | 8 | README professionell | ✅ umgesetzt | README.md (alle geforderten Abschnitte) |
 | 9 | Secrets-/Datenschutzprüfung vor Commit | ✅ umgesetzt | `tests/secretscan.py` (keine Funde), als CI-Job verankert |
