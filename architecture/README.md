@@ -45,5 +45,9 @@ Daten aus Chat-Verläufen.
 ## Dateien in diesem Ordner
 
 - `architecture/README.md` — diese Übersicht
-- (optional) weitere strukturierte Übersichten können ergänzt werden, z.&nbsp;B.
-  ASCII-Sequenzdiagramme pro Datenfluss — Stand 2026-11-30 noch nicht vorhanden.
+- `architecture/diagrams/` — 7 Mermaid-Diagramme (Gesamt-, Lebenszyklus-,
+  Dispatcher-, Verifikations-, Sicherheits-, Ressourcen-, Recovery-Sicht);
+  werden in CI auf Syntax geprüft (docs/testing.md).
+- Ausführliche Beschreibungen liegen in `docs/` (Architektur, Agenten,
+  Orchestrierung, Verifikation, Ressourcen, Security-Modell, Reliability,
+  technische Nachweise A–F).
