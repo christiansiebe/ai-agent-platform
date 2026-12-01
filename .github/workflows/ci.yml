@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly portfolio health run: catches broken links / regressions that only
+  # appear over time (no new content is committed by this).
+  schedule:
+    - cron: '0 3 * * 1'
 
 permissions:
   contents: read
