@@ -1,33 +1,27 @@
-# Sicherheit (Security)
+# Security Policy
 
-## Verantwortliches Melden
+## Responsible disclosure
 
-Dieses Repository beschreibt eine private, laufende Plattform. Sicherheitsrelevante
-Fundstellen (z.&nbsp;B. Schwächen in der Allowlist- oder Verifier-Beschreibung,
-Probleme im Sicherheitsmodell) bitte **privat** melden und **keine** Details in
-öffentlichen Issues veröffentlichen, solange die betroffene Stelle nicht
-aktualisiert ist.
+This repository documents a **private, running platform**. Please report
+security-relevant findings (e.g. weaknesses in the allowlist or verifier
+description, problems in the security model) **privately** — do not publish
+details in public issues while the affected part has not been updated.
 
-Kontaktweg: privater GitHub-Upload an den Eigentümer (Repository-Settings →
-Security Advisories) oder direkte Nachricht an den Betreiber.
+Contact path: private GitHub upload to the owner (Repository settings →
+Security Advisories) or a direct message to the operator.
 
-## Was hier gilt
+## What applies here
 
-- **Niemals Secrets in dieses Repository committen.** Keine Tokens, API-Keys,
-  Passwörter, privaten Schlüssel, privaten IP-Adressen, privaten Hostnamen,
-  Chat-Verläufe, vollständige Datenbanken oder Produktionslogs.
-- Veröffentlichte Beispiele sind **isolierte Repräsentationen** der realen
-  Schnittstellen; sie enthalten keine Verbindungsdaten zum realen System.
-- Die **tatsächlichen** Sicherheitsgrenzen der Plattform stehen in
-  [docs/security-model.md](docs/security-model.md) inkl. bekannter Grenzen
-  (z.&nbsp;B. kein durchgetesteter Prompt-Injection-Abwehrfall für OTA/Heizung;
-  heutige Grenze = Benutzer-/Berechtigungstrennung).
+- **Never commit secrets to this repository.** No tokens, API keys, passwords,
+  private keys, private IP addresses, private hostnames, chat transcripts, full
+  databases or production logs.
+- Published examples are **isolated representations** of the real interfaces;
+  they contain no connection data to the real system.
+- The **actual** security boundaries of the platform are described in
+  [docs/security-model.md](docs/security-model.md), including known limits
+  (e.g. no fully tested prompt-injection defence case for OTA/heating; the
+  current boundary is the user/permission separation).
 
-## Bekannte Grenzen (Stand 2026-11-30)
+## Bug bounty
 
-1. Ein LLM-System-Prompt ist **keine** technische Sicherheitsgrenze.
-2. Der `oh-broker` erlaubt nur allowlistete Aktionen — Umgehungs-Pfade wurden
-   bisher **nicht** systematisch durchgetestet (siehe docs/testing.md).
-3. `net.port_open` im Broker ist derzeit ein **Dry-Run** (keine reale
-   Regelanwendung) — als experimentell markiert.
-4. Externe Alarmierung bei Watchdog-Eingriffen ist nicht eingerichtet.
+No bug bounty program is offered.

@@ -1,134 +1,155 @@
 # AI Agent Platform
 
-Autonome KI-Agentenplattform auf einem ARM-Server (Odroid N2+, 3,7&nbsp;GB RAM).
-Eine Orchestrierung aus Dispatcher, Koordinator (Befehls-KI), Verifier,
-Berechtigungsbroker und selbstheilenden Watchdogs verteilt Arbeit auf parallele
-OpenHands-Agenten-Chats — mit klaren Ressourcengrenzen und einem
-erzwungenen read-only-Verhalten für produktive Betriebsthemen.
+An autonomous multi-agent orchestration platform running on a low-RAM ARM server
+(Odroid N2+, 3.7&nbsp;GB RAM). A control plane made of a dispatcher, a command-LLM
+coordinator, an independent verifier, a permission broker and self-healing
+watchdogs distributes work across parallel OpenHands agent chats — with strict
+resource limits and an enforced read-only behaviour for productive topics.
 
-> **Ehrlichkeits-Prinzip:** Dieses Repository beschreibt nur, was **tatsächlich
-> erfasst, beobachtet, geprüft oder implementiert** wurde. Statuskennzeichnungen
-> (produktiv / getestet / experimentell / geplant / nicht verifiziert) werden
-> konsequent gesetzt. Kein Code / keine Architektur wird hier erfunden oder
-> geschönt. **Erfassungsstand: 2026-11-30.**
+> **Honesty principle:** this repository only describes what has actually been
+> captured, observed, verified or implemented. Status markers
+> (productive / tested / experimental / planned / not verified) are used
+> consistently. Nothing here is invented or beautified. **Recorded: 2026-11-30.**
 
-## Problemstellung
+## Problem statement
 
-Klassische Single-Agent-Chats bearbeiten genau ein Thema und stoppen danach —
-das lässt parallele Themen, Folgeaufträge, Verifikation von Ergebnissen,
-Ressourcenüberlastung und Ausfälle ungelöst. Diese Plattform adressiert genau
-diese fünf Punkte auf einem ressourcenarmen ARM-Server:
+Classic single-agent chats handle exactly one topic and then stop — leaving
+parallel topics, follow-up work, result verification, resource exhaustion and
+outages unsolved. This platform addresses exactly these five points on a
+resource-constrained ARM server:
 
-1. **Parallelität** statt Einzel-Chat: mehrere themenbezogenen Agenten gleichzeitig.
-2. **Ereignisgesteuerte Folgearbeit** statt Warte-Timer (Dispatcher).
-3. **Verifizierbare Ergebnisse** statt „hat das gemacht“ (unabhängiger Verifier).
-4. **Ressourcenschutz** auf 3,7&nbsp;GB RAM (dynamische Parallelitätsgrenzen).
-5. **Selbstheilung** statt manuellem Eingreifen (Watchdog-Stufen).
+1. **Parallelism** instead of one chat: multiple topic-bound agents at once.
+2. **Event-driven follow-up work** instead of polling timers (dispatcher).
+3. **Verifiable results** instead of "it did something" (independent verifier).
+4. **Resource protection** on 3.7&nbsp;GB RAM (dynamic parallelism limits).
+5. **Self-healing** instead of manual intervention (watchdog escalation).
 
-## Architekturübersicht
+## Architecture overview
 
 ```
-  Nutzer ──► Chat-UI (agent-ui, :8790, nginx)
+  User ──► Chat UI (agent-ui, :8790, nginx)
                   │
               agent-server (:8000)
    ┌──────────────┼──────────────────────┐
-   │   Koordinator (Groq, JSON-Befehle)  │
-   │   Continuous-Dispatcher             │
-   │   Production Keeper (min. 1 aktiv)  │
-   │   Scheduler (SHADOW-Beobachtung)    │
+   │   Coordinator (Groq, JSON commands) │
+   │   Continuous Dispatcher             │
+   │   Production Keeper (min. 1 active) │
+   │   Scheduler (SHADOW observation)    │
    └──────┬───────────────┬──────────────┘
-          │ Verifikation  │ Berechtigung
-   oh-verifier (eigener  │ oh-broker (Allowlist, eigener
-   User, HMAC-Verdict)   │ User, Unix-Socket)
+          │ Verification  │ Permission
+   oh-verifier (own      │ oh-broker (allowlist, own
+   user, HMAC verdict)   │ user, Unix socket)
           │              │
-   Ressourcen: agent-parallel-guard (RAM/PSI → Run-Limit)
-   Watchdogs: system-health-watch (2 min), guards, Reaper
+   Resources: agent-parallel-guard (RAM/PSI → run limit)
+   Watchdogs: system-health-watch (2 min), guards, reaper
 ```
 
-Vollständige Mermaid-Diagramme: [architecture/diagrams/](architecture/diagrams/).
-Detaillierte Schichtbeschreibung: [docs/architecture.md](docs/architecture.md).
+Full Mermaid diagrams: [architecture/diagrams/](architecture/diagrams/).
+Detailed layer description: [docs/architecture.md](docs/architecture.md).
 
-## Technische Besonderheiten
+## Engineering highlights
 
-- **Tatsächlich relevante Punkte (belegt, siehe docs/):**
-  - Ereignisgesteuerter Dispatcher mit persistenter Event-Queue, ACK und
-    exponentiellen Backoff statt Warte-Timern.
-  - Groq-Koordinator mit striktem JSON-Vertrag (`hat_befehl/befehl/ziel`),
-    Kanal-Filter und noop-Cooldown.
-  - **Verifier mit belegter technischer Trennung** (eigener Benutzer `ohverify`,
-    eigener Schlüssel, Unix-Socket, HMAC-SHA256, nonce-/Zeitfenster-Schutz).
-  - **Broker mit Allowlist** (nur freigegebene Units/Pakete/Pfade, kein `shell=True`,
-    nonce-Replay-Schutz).
-  - Ressourcen-Guard misst RAM (`/proc/meminfo`) und PSI (`/proc/pressure/*`).
-  - Selbstheilung in Stufen mit Neustart-Loop-Schutz.
+- **Event-driven dispatcher** with a persistent event queue, ACK and
+  exponential backoff instead of wait timers.
+- **Groq coordinator** with a strict JSON contract (`has_command/command/target`),
+  channel filter and no-op cooldown.
+- **Verifier with proven technical separation**: its own user `ohverify`, its
+  own key, a Unix socket, HMAC-SHA256 and nonce/time-window protection.
+- **Permission broker with an allowlist**: only approved units/packages/paths,
+  no `shell=True`, nonce-replay protection.
+- **Resource guard** measuring RAM (`/proc/meminfo`) and PSI (`/proc/pressure/*`).
+- **Staged self-healing** with restart-loop protection.
 
-## Agenten-Orchestrierung
+## Agent orchestration
 
-- Ein Chat = ein Thema; Folgeaufträge gehen zurück an den Ursprungs-Chat.
-- Dispatcher startet die nächste QUEUED-Aufgabe sofort nach Abschluss.
-- Production Keeper hält (zeitgesteuert) mindestens einen Chat aktiv.
-- Zustellung gilt erst „zugestellt“, wenn Verifikation bestätigt.
+- One chat = one topic; follow-up work returns to the originating chat.
+- The dispatcher starts the next `QUEUED` task as soon as the current one ends.
+- The Production Keeper keeps (scheduled) at least one chat active.
+- Delivery only counts as "delivered" once verification confirms it.
 → [docs/orchestration.md](docs/orchestration.md), [docs/agents.md](docs/agents.md)
 
-## Ressourcenmanagement
+## Resource management
 
-RAM-basierte, dynamische Parallelitätsgrenze; Production Keeper mit Poll ~10&nbsp;s,
-Zielwert konfigurierbar (Default 4), CPU-/RAM-Wächter. Große Dateien gehören auf
-die SSD (`/mnt/ssd`, **ext4**), nie nach `/tmp` (tmpfs).
+RAM-based, dynamic parallelism limit; Production Keeper polling ~10&nbsp;s,
+configurable target (default 4), CPU/RAM watchers. Large files go to the SSD
+(`/mnt/ssd`, **ext4**), never to `/tmp` (tmpfs).
 → [docs/resource-management.md](docs/resource-management.md)
 
-## Verifikation und Sicherheit
+## Verification & security
 
-- **Unabhängiger Verifier**: Verdicts `VERIFIED / VERIFICATION_FAILED /
-  INCOMPLETE / NOT_TESTED`, HMAC-signiert, Replay-Schutz.
-- **Berechtigungsbroker**: Allowlist-Aktionen, kein freier Befehl.
-- **Read-only-Zwang** auf mehreren Ebenen — bewusst **nicht** nur per System-Prompt
-  (siehe [docs/security-model.md](docs/security-model.md)).
+- **Independent verifier**: verdicts `VERIFIED / VERIFICATION_FAILED /
+  INCOMPLETE / NOT_TESTED`, HMAC-signed, replay-protected.
+- **Permission broker**: allowlisted actions only, no free-form commands.
+- **Read-only enforcement** on several layers — deliberately **not** via system
+  prompt alone (see [docs/security-model.md](docs/security-model.md)).
 → [docs/verification.md](docs/verification.md), [docs/security-model.md](docs/security-model.md)
 
-## Testverfahren
+## Testing
 
-CI (GitHub Actions) ohne Odroid/Secrets: Markdown/Link-Check, Secret-Scan,
-Python-Linting, isolierte Unit-Tests, Mermaid-Syntax-Check. Reproduzierbar auf
-Standard-GitHub-Runnern.
+CI (GitHub Actions) without the Odroid or any secrets: Markdown/link check,
+secret scan, Python linting/syntax, isolated unit tests, Mermaid syntax check.
+Reproducible on standard GitHub runners.
 → [docs/testing.md](docs/testing.md), [.github/workflows/](.github/workflows/), [tests/](tests/)
 
-## Aktuelle Einschränkungen
+## Current limitations
 
-- Die Plattform ist **ein laufendes Betriebssystem**, kein reproduzierbares
-  Framework für Dritte; vieles ist betriebsspezifisch konfiguriert.
-- **Agent-parallel-guard ist rekonstruiert** (2026-11-30), Langzeitvalidierung offen.
-- Externe Alarmierung bei Watchdog-Eingriffen ist noch nicht eingerichtet.
-- Umgehungs-Test gegen Prompt-Injection bei OTA/Heizung/HA-Schreiben fehlt;
-  die Grenze ist derzeit real die Berechtigungs-/Benutzer-Trennung.
+- The platform **is a running production system**, not a turn-key framework for
+  third parties; much of it is operator-specific configuration.
+- The **agent parallel guard is reconstructed** (2026-11-30); long-term
+  validation is still open.
+- External alerting for watchdog intervention is not set up yet.
+- A dedicated prompt-injection test for OTA/heating/HA-write paths is missing;
+  the real boundary is currently the permission/user separation.
 → [docs/status.md](docs/status.md), [docs/reliability.md](docs/reliability.md), [docs/roadmap.md](docs/roadmap.md)
 
-## Entwicklungsstand
+## Development status
 
-Stand 2026-11-30: Koordinator, Dispatcher, Production Keeper, Health-Watch,
-Broker, Verifier, Ressourcen-Guard produktiv; Scheduler im SHADOW-Modus;
-alarmierende Details in [docs/status.md](docs/status.md). Die vollständige
-Trennung „produktiv / Referenzmodell / dokumentiert / geplant / offen“ ist in
-[docs/implementation-status.md](docs/implementation-status.md) dokumentiert,
-die Selbsteinschätzung der Projekt-/Portfolioqualität in
-[docs/portfolio-review.md](docs/portfolio-review.md).
+As of 2026-11-30: coordinator, dispatcher, Production Keeper, health watch,
+broker, verifier and resource guard are productive; the scheduler runs in
+SHADOW mode. The full split between *productive / reference model / documented /
+planned / not verified* is in
+[docs/implementation-status.md](docs/implementation-status.md); a
+self-assessment of project quality is in [docs/portfolio-review.md](docs/portfolio-review.md).
 
-## Betreiberleistung vs. KI-generierter Code
+## Operator work vs. AI-generated code
 
-Diese Plattform ist das Ergebnis eines **Betreibers, der ein KI-Agentensystem
-konzipiert, konfiguriert, steuert, integriert und anhand technischer Kriterien
-überprüft**. Ein erheblicher Teil des Implementierungscodes wurde dabei von
-autonomen KI-Agenten (OpenHands) erzeugt, im Auftrag und unter Konzeption und
-Prüfung des Betreibers. Dieses Repository macht diese Arbeit **nachvollziehbar**
-(Architektur-Entscheidungen: [docs/decisions/](docs/decisions/)), ohne einen
-Anspruch zu erheben, dass KI-generierter Code als handgeschriebene
-Implementierung zu werten ist.
+This platform is the result of an **operator who designs, configures, operates,
+integrates and reviews an AI agent system against technical criteria**. A
+significant part of the implementation code was written by autonomous AI agents
+(OpenHands), commissioned and supervised by the operator. This repository makes
+that work **traceable** (architecture decisions: [docs/decisions/](docs/decisions/))
+without claiming that AI-generated code counts as hand-written implementation.
 
-## Lizenz & Sicherheit
+## Documentation (English index)
 
-MIT-Lizenz — siehe [LICENSE](LICENSE). Sicherheit & Verantwortliches Melden:
-[SECURITY.md](SECURITY.md). Mitwirkung: [CONTRIBUTING.md](CONTRIBUTING.md).
+Detail documents are in German (working language of the system) but their scope
+is summarized here in English:
 
-**Kein Produktivcode, keine Secrets, keine Chat-Verläufe, keine Logdumps in
-diesem Repository.** Die hier veröffentlichten Beispiele sind bereinigte,
-isolierte Repräsentationen der realen Schnittstellen (tests/).
+| Document | Scope |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Layered architecture and components |
+| [docs/orchestration.md](docs/orchestration.md) | Multi-agent orchestration, dispatcher, cooldowns |
+| [docs/agents.md](docs/agents.md) | Agent conventions, delegation, roles |
+| [docs/resource-management.md](docs/resource-management.md) | RAM guards, run limits, PSI |
+| [docs/verification.md](docs/verification.md) | Independent verification, verdict states |
+| [docs/security-model.md](docs/security-model.md) | Security boundaries, broker/verifier, negative tests |
+| [docs/testing.md](docs/testing.md) | Test methodology (A reproducible / B observed / C open) |
+| [docs/reliability.md](docs/reliability.md) | Watchdogs, recovery, failover evidence |
+| [docs/implementation-status.md](docs/implementation-status.md) | Maturity matrix per component |
+| [docs/status.md](docs/status.md) | Current operational status and alarms |
+| [docs/roadmap.md](docs/roadmap.md) | Prioritized open work |
+| [docs/evidence-index.md](docs/evidence-index.md) | Reproduction commands & evidence pointers |
+| [docs/decisions/](docs/decisions/) | Architecture Decision Records (ADR-0001..0007) |
+| [docs/technical-evidence/](docs/technical-evidence/) | Component evidence: broker, verifier, dispatcher, ... |
+| [examples/](examples/) | Isolated reference models of the security contracts |
+| [tests/](tests/) | Reproducible tests (CI: 85 tests, incl. security negative tests) |
+| [architecture/diagrams/](architecture/diagrams/) | Mermaid diagrams (overview, lifecycle, dispatcher, verification, security, resources, recovery) |
+
+## License & security
+
+MIT — see [LICENSE](LICENSE). Security and responsible disclosure:
+[SECURITY.md](SECURITY.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**No production code, no secrets, no chat transcripts, no log dumps in this
+repository.** The published examples are cleaned, isolated representations of
+the real interfaces (tests/).

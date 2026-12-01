@@ -1,33 +1,33 @@
-# Mitwirken (Contributing)
+# Contributing
 
-Dieses Repository dokumentiert eine **laufende, betriebsspezifische
-KI-Agentenplattform**. Es ist keine typische Open-Source-Codebasis für Dritte.
-Bevor du Änderungen einreichst, beachte:
+This repository documents a **running, operator-specific AI agent platform**. It
+is not a typical open-source codebase for third parties. Before you submit
+changes:
 
-## Grundsätze
+## Principles
 
-1. **Nur Belegtes.** Schreibe keine Aussagen, die nicht durch eine belegbare
-   Quelle (Code, Lauf, Log, messbares Ergebnis) gestützt werden. Jede
-   Statuskennzeichnung (produktiv/getestet/experimentell/geplant/nicht
-   verifiziert) muss nachvollziehbar sein.
-2. **Keine Secrets.** Keine Tokens, Keys, Passwörter, privaten IP-Adressen,
-   privaten Hostnamen, Chat-Verläufe, vollständigen Datenbanken oder Logs.
-3. **Keine Firmware/Projekte aus anderen Repositories** (insbesondere keine
-   ESP32-IR-Inhalte) hier hineinkopieren.
-4. **KI-generierter Code ehrlich kennzeichnen.** Wenn beispielhafte Snippets
-   von einem KI-Agenten erzeugt wurden, ist das im Kontext zu vermerken.
+1. **Only verified material.** Do not write statements that are not backed by a
+   verifiable source (code, run, log, measurable result). Every status marker
+   (productive / tested / experimental / planned / not verified) must be
+   reproducible.
+2. **No secrets.** No tokens, keys, passwords, private IP addresses, private
+   hostnames, chat transcripts, full databases or logs.
+3. **No copying** of firmware or projects from other repositories (in particular
+   no `esp32-IR` content) into this repository.
+4. **Honest labelling of AI-generated code.** If example snippets were produced
+   by an AI agent, note that in the context.
 
-## Ablauf
+## Workflow
 
-1. Issue/Absicht beschreiben (was, warum, welcher Beleg).
-2. Branch erstellen, Änderungen in sinnvollen, kleinen Commits.
-3. Vor jedem Commit lokal die Prüfungen aus `tests/` und den Secret-Scan laufen
-   lassen (siehe [docs/testing.md](docs/testing.md)).
-4. Pull Request mit Bezug auf die Belegquelle (Pfad/Log) öffnen.
+1. Describe the issue/intent (what, why, which evidence).
+2. Create a branch and commit changes in small, meaningful commits.
+3. Run the local checks from `tests/` and the secret scan before every commit
+   (see [docs/testing.md](docs/testing.md)).
+4. Open a pull request referencing the evidence source (path/log).
 
 ## Definition of Done
 
-- [ ] Jede neue technische Aussage hat einen Nachweis.
-- [ ] Keine Secrets / privaten Daten enthalten.
-- [ ] `tests/` und Secret-Scan grün.
-- [ ] Statuskennzeichnungen stimmen mit dem Dokument überein.
+- [ ] Every new technical statement has evidence.
+- [ ] No secrets or private data are introduced.
+- [ ] `python3 tests/linkcheck.py`, `python3 tests/secretscan.py` and
+      `python3 tests/runtests.py` pass.
