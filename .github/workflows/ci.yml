@@ -17,7 +17,7 @@ jobs:
     name: Doku, Links, Secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Markdown-Verweise prüfen
         run: python3 tests/linkcheck.py
@@ -37,7 +37,7 @@ jobs:
     name: Python-Tests (isoliert)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           if command -v npx >/dev/null 2>&1; then
             npx --yes @mermaid-js/mermaid-cli@latest \
