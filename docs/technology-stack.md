@@ -4,7 +4,7 @@
 
 | Technologie | Rolle | Status |
 |---|---|---|
-| Python 3 (ARM64) | gesamte Orchestrierung, Agents, Werkzeuge | produktiv |
+| Python 3 (ARM-Architektur) | gesamte Orchestrierung, Agents, Werkzeuge | produktiv |
 | systemd (Units, Timer) | Dienst-/Timer-Steuerung, Watchdogs | produktiv |
 | OpenHands agent-server | Agent-Runtime (parallele Konversationen, Port 8000) | produktiv |
 | OpenHands SDK | Conversations-/Events-API (REST/WebSocket) | produktiv |

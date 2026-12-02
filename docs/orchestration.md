@@ -33,7 +33,7 @@ Die Projektsteuerung liegt in `coordinator/` (Konfigurations-/Status-Daten):
 
 - `dev_mandate.{py,json}` — dauerhaftes Entwicklungs-Mandat mit Zielen
   (beobachtet: „Dauerhafte autonome Weiterentwicklung“, Goal „Bidirektionale
-  Konvergenz Laptop ↔ Odroid“, Status aktiv). Status: **produktiv/aktive Steuerung**.
+  Konvergenz der Agenten-Hosts“, Status aktiv). Status: **produktiv/aktive Steuerung**.
 - `backlog_manager.py` + `backlog_ledger.json` — Arbeits-Backlog (beobachtet:
   45 Einträge). Status: **produktiv**.
 - `coordinator.db`, `dispatcher.db`, `commander.db` — SQLite-Zustände der

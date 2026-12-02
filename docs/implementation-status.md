@@ -6,7 +6,7 @@ dokumentiert bzw. geplant ist und was (noch) nicht verifiziert ist.
 
 Wichtige Einordnung vorab: Dieses Repository enthält **keinen Produktivcode**.
 Es ist die Portfolio-/Betriebsdokumentation eines realen
-KI-Agenten-Orchestrierungssystems (Odroid N2+) **plus** isolierte
+KI-Agenten-Orchestrierungssystems (dedizierter Server) **plus** isolierte
 Referenzmodelle seiner Sicherheits- und Vertragsgrenzen (Ordner `examples/`).
 Der Produktivcode lebt auf dem Referenzsystem; seine Existenz wird in
 `docs/technical-evidence/` und `docs/evidence-index.md` belegt.

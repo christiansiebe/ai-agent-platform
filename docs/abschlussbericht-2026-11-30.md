@@ -1,4 +1,4 @@
-# Konsolidierter Abschlussbericht — AI-Agentenplattform (Odroid N2+)
+# Konsolidierter Abschlussbericht — AI-Agentenplattform
 
 Stand: 2026-11-30. Repository: https://github.com/christiansiebe/ai-agent-platform
 Branch: `main` (Stand des letzten CI-grünen Commits `fe0295c`).
@@ -66,7 +66,7 @@ GitHub-Links: <https://github.com/christiansiebe/ai-agent-platform/commits/main>
 ## Projektrahmen
 
 - Dieses Repository enthält **keinen Produktivcode**: Es ist die Portfolio-/Betriebsdokumentation
-  eines realen KI-Agenten-Orchestrierungssystems (Odroid N2+) plus isolierte, bereinigte
+  eines realen KI-Agenten-Orchestrierungssystems (Server) plus isolierte, bereinigte
   Referenzmodelle unter `examples/` und deren Tests unter `tests/`.
 - Keine Secrets, keine Chat-Verläufe, keine Logdumps. Der Produktivcode lebt am
   Referenzsystem (systemd-Dienste, `/usr/local/sbin/`); seine Existenz wird in

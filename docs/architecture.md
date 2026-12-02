@@ -1,7 +1,7 @@
 # Systemarchitektur
 
-Stand: 2026-11-30 (lesend erfasst). Der Host ist ein Odroid N2+ (ARM64,
-aarch64), 3,7&nbsp;GB RAM, System auf Micro-SD, Arbeitsdaten/Backups auf NVMe-SSD
+Stand: 2026-11-30 (lesend erfasst). Der Host ist ein Server, 3,7&nbsp;GB
+RAM, System auf Micro-SD, Arbeitsdaten/Backups auf NVMe-SSD
 (ext4, `/mnt/ssd`). Zwei Datenträger sind bewusst getrennt: SD = OS,
 SSD = persistente Arbeitsdaten der Plattform.
 
